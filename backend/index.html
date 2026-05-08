@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        #feedbackList {
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .card {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin: 0;
+            color: #007bff;
+        }
+
+        .card p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Customer Feedback</h1>
+
+    <div id="loading" class="loading">Loading feedback...</div>
+    <div id="error" class="error"></div>
+    <div id="feedbackList"></div>
+
+    <script>
+        async function loadFeedback() {
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const container = document.getElementById('feedbackList');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/feedback');
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data');
+                }
+
+                const data = await response.json();
+
+                loading.style.display = 'none';
+                container.innerHTML = '';
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p style="text-align:center;">No feedback found</p>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+
+                    card.innerHTML = `
+                        <h3>${item.customerName || 'No Name'}</h3>
+                        <p><strong>Company:</strong> ${item.companyName || '-'}</p>
+                        <p><strong>Engineer:</strong> ${item.engineerName || '-'}</p>
+                        <p><strong>Feedback:</strong> ${item.feedbackText || '-'}</p>
+                    `;
+
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                loading.style.display = 'none';
+                errorDiv.innerText = 'Error: ' + error.message;
+                console.error(error);
+            }
+        }
+
+        // Load data when page loads
+        loadFeedback();
+    </script>
+
+</body>
+</html>
